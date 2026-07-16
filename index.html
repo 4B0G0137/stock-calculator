@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的投資組合與加碼計算機</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f3f4f6;
+            color: #1f2937;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: #111827;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* 登入區塊樣式 */
+        #auth-section {
+            max-width: 400px;
+            margin: 50px auto;
+            text-align: center;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .btn-google {
+            background: #ffffff;
+            color: #374151;
+            border: 1px solid #d1d5db;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-google:hover {
+            background: #f3f4f6;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            width: auto;
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+
+        .divider {
+            margin: 20px 0;
+            border-bottom: 1px solid #e5e7eb;
+            position: relative;
+        }
+
+        .divider span {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 0 10px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        /* 應用區塊樣式 */
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* 總看板樣式 */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .dash-card {
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #bfdbfe;
+            text-align: center;
+        }
+
+        .dash-card h4 {
+            margin: 0 0 10px 0;
+            color: #4b5563;
+            font-size: 0.9rem;
+        }
+
+        .dash-val {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+
+        .text-red {
+            color: #ef4444 !important;
+        }
+
+        .text-green {
+            color: #10b981 !important;
+        }
+
+        .stock-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .result-box {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 1px dashed #d1d5db;
+        }
+
+        .price-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .badge-up {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-down {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-loading {
+            background: #e5e7eb;
+            color: #4b5563;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div id="auth-section">
+            <h2>投資計算機登入</h2>
+            <button id="btnGoogleLogin" class="btn-google">
+                <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+                    <path fill="#EA4335"
+                        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                    <path fill="#4285F4"
+                        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                    <path fill="#FBBC05"
+                        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                    <path fill="#34A853"
+                        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                </svg>
+                使用 Google 繼續
+            </button>
+
+            <div class="divider"><span>或使用信箱密碼</span></div>
+
+            <input type="email" id="email" placeholder="信箱">
+            <input type="password" id="password" placeholder="密碼">
+            <button id="btnLogin">登入</button>
+            <button id="btnRegister" class="btn-secondary">註冊新帳號</button>
+            <p id="auth-msg" style="color: red;"></p>
+        </div>
+
+        <div id="app-section" class="hidden">
+            <div class="header-bar">
+                <h2>📈 我的投資組合</h2>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span id="user-email" style="color: #4b5563; font-size: 0.9rem;"></span>
+                    <button id="btnLogout" class="btn-secondary" style="width: auto; padding: 5px 15px;">登出</button>
+                </div>
+            </div>
+
+            <div class="dashboard">
+                <div class="dash-card">
+                    <h4>總投入成本</h4>
+                    <div class="dash-val" id="dashTotalCost">0</div>
+                </div>
+                <div class="dash-card">
+                    <h4>當前總市值</h4>
+                    <div class="dash-val" id="dashTotalValue">0</div>
+                </div>
+                <div class="dash-card">
+                    <h4>總未實現損益</h4>
+                    <div class="dash-val" id="dashTotalPL">0</div>
+                    <div id="dashTotalPLPercent" style="font-size: 0.9rem; font-weight: bold; margin-top: 5px;">0.00%
+                    </div>
+                </div>
+            </div>
+
+            <div class="stock-card" style="border-color: #3b82f6;">
+                <h3 style="margin-top: 0;">➕ 新增/編輯 股票配置</h3>
+                <div class="grid-3">
+                    <div>
+                        <label>股票代號 (如 006208, VOO)</label>
+                        <input type="text" id="newSymbol" placeholder="股票代號">
+                    </div>
+                    <div>
+                        <label>目前平均成本</label>
+                        <input type="number" id="newAvgPrice" step="any" placeholder="0">
+                    </div>
+                    <div>
+                        <label>目前持有股數</label>
+                        <input type="number" id="newShares" step="any" placeholder="0">
+                    </div>
+                </div>
+                <button id="btnAddStock" style="width: 100%; margin-top: 10px;">儲存至資料庫</button>
+            </div>
+
+            <div id="portfolio-list">
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // 匯入 Firebase 功能，加入 Google Auth 相關模組
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        // ==========================================
+        // 🔴 替換成你的 Firebase Config
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAZkm3VRy3Q_p4S2o_bozvrRmRLAbvcoCI",
+            authDomain: "stock-portfolio-app-b8202.firebaseapp.com",
+            projectId: "stock-portfolio-app-b8202",
+            storageBucket: "stock-portfolio-app-b8202.firebasestorage.app",
+            messagingSenderId: "69494297984",
+            appId: "1:69494297984:web:1925e9a7606630e3da5d65",
+            measurementId: "G-401HNJ2M8X"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        let currentUser = null;
+        let userPortfolio = {};
+        let livePrices = {}; // 儲存即時股價
+
+        const authSection = document.getElementById('auth-section');
+        const appSection = document.getElementById('app-section');
+        const portfolioList = document.getElementById('portfolio-list');
+
+        // ==========================================
+        // 身份驗證邏輯
+        // ==========================================
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                document.getElementById('user-email').innerText = user.email || user.displayName || "使用者";
+                authSection.classList.add('hidden');
+                appSection.classList.remove('hidden');
+                await loadPortfolioFromDB();
+            } else {
+                currentUser = null;
+                authSection.classList.remove('hidden');
+                appSection.classList.add('hidden');
+            }
+        });
+
+        // Google 登入
+        document.getElementById('btnGoogleLogin').addEventListener('click', () => {
+            signInWithPopup(auth, googleProvider).catch(err => document.getElementById('auth-msg').innerText = "Google 登入失敗：" + err.message);
+        });
+
+        document.getElementById('btnLogin').addEventListener('click', () => {
+            const e = document.getElementById('email').value;
+            const p = document.getElementById('password').value;
+            signInWithEmailAndPassword(auth, e, p).catch(err => document.getElementById('auth-msg').innerText = "登入失敗：" + err.message);
+        });
+
+        document.getElementById('btnRegister').addEventListener('click', () => {
+            const e = document.getElementById('email').value;
+            const p = document.getElementById('password').value;
+            createUserWithEmailAndPassword(auth, e, p).catch(err => document.getElementById('auth-msg').innerText = "註冊失敗：" + err.message);
+        });
+
+        document.getElementById('btnLogout').addEventListener('click', () => signOut(auth));
+
+        // ==========================================
+        // 資料庫與即時股價抓取
+        // ==========================================
+        async function loadPortfolioFromDB() {
+            if (!currentUser) return;
+            const docRef = doc(db, "users", currentUser.uid);
+            const docSnap = await getDoc(docRef);
+
+            userPortfolio = docSnap.exists() ? (docSnap.data().portfolio || {}) : {};
+
+            // 渲染基礎畫面 (包含 Loading 狀態)
+            renderPortfolio();
+
+            // 觸發背景抓取最新股價
+            await fetchAllLivePrices();
+        }
+
+        async function savePortfolioToDB() {
+            if (!currentUser) return;
+            const docRef = doc(db, "users", currentUser.uid);
+            await setDoc(docRef, { portfolio: userPortfolio });
+            renderPortfolio();
+            await fetchAllLivePrices(); // 存檔後重新抓一次新股票的價格
+        }
+
+        // 抓取即時股價 (核心 API 邏輯)
+        async function fetchStockPrice(symbol) {
+            let querySymbol = symbol.toUpperCase();
+            // 如果是純數字 (台股)，自動補上 .TW 才能在 Yahoo 查到
+            if (/^[0-9]+$/.test(querySymbol)) {
+                querySymbol += '.TW';
+            }
+
+            try {
+                // 透過 AllOrigins 代理伺服器解決 CORS 問題，去抓 Yahoo Finance 的隱藏版 API
+                const url = encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${querySymbol}`);
+                const response = await fetch(`https://api.allorigins.win/get?url=${url}`);
+                const data = await response.json();
+                const parsedData = JSON.parse(data.contents);
+
+                if (parsedData.chart.result) {
+                    return parsedData.chart.result[0].meta.regularMarketPrice;
+                }
+                return null;
+            } catch (error) {
+                console.error(`無法取得 ${symbol} 股價:`, error);
+                return null;
+            }
+        }
+
+        async function fetchAllLivePrices() {
+            const symbols = Object.keys(userPortfolio);
+            for (const symbol of symbols) {
+                const price = await fetchStockPrice(symbol);
+                if (price) livePrices[symbol] = price;
+            }
+            // 股價抓完後，重新渲染畫面以更新損益與總看板
+            renderPortfolio();
+        }
+
+        document.getElementById('btnAddStock').addEventListener('click', async () => {
+            const symbol = document.getElementById('newSymbol').value.toUpperCase().trim();
+            const avgPrice = parseFloat(document.getElementById('newAvgPrice').value) || 0;
+            const shares = parseFloat(document.getElementById('newShares').value) || 0;
+
+            if (!symbol) return alert("請輸入股票代號");
+
+            userPortfolio[symbol] = { avgPrice, shares };
+            document.getElementById('newSymbol').value = '';
+            document.getElementById('newAvgPrice').value = '';
+            document.getElementById('newShares').value = '';
+
+            await savePortfolioToDB();
+        });
+
+        window.deleteStock = async (symbol) => {
+            if (confirm(`確定要刪除 ${symbol} 嗎？`)) {
+                delete userPortfolio[symbol];
+                delete livePrices[symbol];
+                await savePortfolioToDB();
+            }
+        }
+
+        // ==========================================
+        // 畫面渲染與損益計算
+        // ==========================================
+        function renderPortfolio() {
+            portfolioList.innerHTML = '';
+
+            let globalTotalCost = 0;
+            let globalTotalValue = 0;
+
+            for (const [symbol, data] of Object.entries(userPortfolio)) {
+                const cost = data.avgPrice * data.shares;
+                globalTotalCost += cost;
+
+                // 判斷是否已取得即時股價
+                let currentPriceStr = `<span class="price-badge badge-loading">價格載入中...</span>`;
+                let plStr = '';
+
+                if (livePrices[symbol]) {
+                    const currentPrice = livePrices[symbol];
+                    const currentValue = currentPrice * data.shares;
+                    globalTotalValue += currentValue;
+
+                    const plAmount = currentValue - cost;
+                    const plPercent = ((currentPrice - data.avgPrice) / data.avgPrice) * 100;
+
+                    const isProfitable = plAmount >= 0;
+                    const badgeClass = isProfitable ? 'badge-up' : 'badge-down';
+                    const sign = isProfitable ? '+' : '';
+
+                    currentPriceStr = `<span class="price-badge ${badgeClass}">現價: ${currentPrice.toFixed(2)}</span>`;
+                    plStr = `<div style="margin-top: 10px; font-weight: bold; color: ${isProfitable ? '#10b981' : '#ef4444'}">
+                            目前損益: ${sign}${plAmount.toLocaleString('zh-TW', { maximumFractionDigits: 0 })} 
+                            (${sign}${plPercent.toFixed(2)}%)
+                         </div>`;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'stock-card';
+                card.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; margin-bottom: 15px;">
+                    <h3 style="margin:0;">${symbol} <span style="font-size: 0.9rem; font-weight: normal; color: #4b5563;">(均價: ${data.avgPrice} | 持股: ${data.shares})</span> ${currentPriceStr}</h3>
+                    <button class="btn-danger" onclick="deleteStock('${symbol}')">刪除</button>
+                </div>
+                
+                ${plStr}
+
+                <div class="result-box">
+                    <h4 style="margin-top: 0; color: #4b5563; font-size: 0.9rem;">試算加碼攤平</h4>
+                    <div class="grid-2">
+                        <div>
+                            <label>預計加碼單價</label>
+                            <input type="number" id="price_${symbol}" step="any" placeholder="輸入預計股價" oninput="calculate('${symbol}')" value="${livePrices[symbol] || ''}">
+                        </div>
+                        <div>
+                            <label>加碼方式</label>
+                            <select id="mode_${symbol}" onchange="calculate('${symbol}')">
+                                <option value="amount">輸入總資金 (系統換算股數)</option>
+                                <option value="shares">輸入預計股數</option>
+                            </select>
+                        </div>
+                        <div style="grid-column: span 2;">
+                            <label id="inputLabel_${symbol}">預計投入總資金</label>
+                            <input type="number" id="inputVal_${symbol}" step="any" placeholder="輸入數值" oninput="calculate('${symbol}')">
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.9rem;">
+                        <div>新增投入股數：<span id="resAddShares_${symbol}" style="font-weight: bold;">0</span> 股</div>
+                        <div>新增投入資金：<span id="resAddCost_${symbol}" style="font-weight: bold;">0</span> 元</div>
+                        <div style="grid-column: span 2; border-top: 1px solid #d1d5db; padding-top: 10px; margin-top: 5px;">
+                            攤平後總持股：<span id="resTotalShares_${symbol}" style="font-weight: bold;">${data.shares}</span> 股 <br>
+                            攤平後平均成本：<span id="resAvgPrice_${symbol}" style="font-weight: bold; font-size: 1.1rem; color: #2563eb;">${data.avgPrice.toFixed(2)}</span> 元
+                        </div>
+                    </div>
+                </div>
+            `;
+                portfolioList.appendChild(card);
+            }
+
+            // 更新總看板數據
+            updateDashboard(globalTotalCost, globalTotalValue);
+        }
+
+        function updateDashboard(totalCost, totalValue) {
+            document.getElementById('dashTotalCost').innerText = totalCost.toLocaleString('zh-TW', { maximumFractionDigits: 0 });
+
+            // 如果還沒有任何即時報價，就先不顯示總市值
+            if (totalValue > 0 || totalCost === 0) {
+                document.getElementById('dashTotalValue').innerText = totalValue.toLocaleString('zh-TW', { maximumFractionDigits: 0 });
+
+                const totalPLAmount = totalValue - totalCost;
+                const totalPLPercent = totalCost > 0 ? (totalPLAmount / totalCost) * 100 : 0;
+
+                const plElement = document.getElementById('dashTotalPL');
+                const percentElement = document.getElementById('dashTotalPLPercent');
+
+                plElement.innerText = (totalPLAmount >= 0 ? '+' : '') + totalPLAmount.toLocaleString('zh-TW', { maximumFractionDigits: 0 });
+                percentElement.innerText = (totalPLPercent >= 0 ? '+' : '') + totalPLPercent.toFixed(2) + '%';
+
+                if (totalPLAmount >= 0) {
+                    plElement.className = 'dash-val text-green';
+                    percentElement.className = 'text-green';
+                } else {
+                    plElement.className = 'dash-val text-red';
+                    percentElement.className = 'text-red';
+                }
+            } else {
+                document.getElementById('dashTotalValue').innerText = "計算中...";
+                document.getElementById('dashTotalPL').innerText = "---";
+                document.getElementById('dashTotalPLPercent').innerText = "---";
+                document.getElementById('dashTotalPL').className = 'dash-val';
+                document.getElementById('dashTotalPLPercent').className = '';
+            }
+        }
+
+        window.calculate = (symbol) => {
+            const currentData = userPortfolio[symbol];
+            const newPrice = parseFloat(document.getElementById(`price_${symbol}`).value) || 0;
+            const mode = document.getElementById(`mode_${symbol}`).value;
+            const inputVal = parseFloat(document.getElementById(`inputVal_${symbol}`).value) || 0;
+
+            let addShares = 0;
+            let addCost = 0;
+
+            document.getElementById(`inputLabel_${symbol}`).innerText = mode === 'amount' ? "預計投入總資金" : "預計買入股數";
+
+            if (newPrice > 0 && inputVal > 0) {
+                if (mode === 'amount') {
+                    addCost = inputVal;
+                    addShares = addCost / newPrice;
+                } else {
+                    addShares = inputVal;
+                    addCost = addShares * newPrice;
+                }
+            }
+
+            const finalShares = currentData.shares + addShares;
+            const finalCost = (currentData.avgPrice * currentData.shares) + addCost;
+            const finalAvgPrice = finalShares > 0 ? (finalCost / finalShares) : currentData.avgPrice;
+
+            document.getElementById(`resAddShares_${symbol}`).innerText = addShares.toFixed(2);
+            document.getElementById(`resAddCost_${symbol}`).innerText = addCost.toLocaleString('zh-TW', { maximumFractionDigits: 0 });
+            document.getElementById(`resTotalShares_${symbol}`).innerText = finalShares.toFixed(2);
+            document.getElementById(`resAvgPrice_${symbol}`).innerText = finalAvgPrice.toFixed(2);
+        }
+    </script>
+
+</body>
+
+</html>
